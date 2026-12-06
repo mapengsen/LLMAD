@@ -1,0 +1,24 @@
+# Python 3.12
+# Model-specific packages (e.g. for Enformer, HyenaDNA or AlphaGenome) follow the
+# installation guide of each model's own repository (see README, Step 2).
+
+# Step 1: LLM generation and processing
+openai==3.22.1
+
+# Step 2: training and evaluation
+torch==2.6.0
+transformers==4.56.2
+tokenizers==0.22.2
+accelerate==1.15.0
+peft==0.17.1
+datasets==2.15.0
+safetensors==0.8.0
+sentencepiece==0.2.2
+einops==0.8.2
+numpy==1.26.4
+pandas==3.0.6
+pyarrow==17.0.0
+scipy==1.17.1
+scikit-learn==1.9.1
+biopython==1.88
+tqdm==4.70.1

@@ -1,10 +1,13 @@
-# data, weights and outputs are not tracked (keep the folder placeholders)
-data/real/*
-data/generated/*
-data/processed/*
+# outputs, weights and intermediate files are not tracked (the folder placeholders are kept)
+generated/*
+processed/*
 pretrained/*
 results/*
 !**/.gitkeep
+
+# files created locally from data/GB (reassembled or unpacked archives)
+data/GB/human_ensembl_regulatory_v0.zip
+data/GB/*/
 
 __pycache__/
 *.pyc

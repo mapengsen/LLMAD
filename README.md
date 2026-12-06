@@ -2,35 +2,39 @@
 
 This is the official repository of the paper **"Can LLM-generated data improve DNA sequence modeling?"**
 
-> **Status:** the paper is under review. This repository currently shows the project structure and the main workflow. The full source code, generated sequences and trained checkpoints will be released after the paper is accepted.
+> **Status:** the paper is under review. This repository provides the benchmark data, the code of the sequence-generation step (Step 1) and an outline of the training step (Step 2). The code of Step 2, the generated sequences and the trained checkpoints will be released after the paper is accepted.
 
 ## Overview
 
 LLMAD asks a general-purpose large language model (LLM) to write labeled DNA sequences from a text prompt. The generated sequences are added to the real training data, and a DNA foundation model is fine-tuned on the combined data and evaluated on real test data.
 
 ```text
-Prompt ──► LLM ──► labeled generated sequences ──┐
-                                                 ├──► DNA foundation model (fine-tuning) ──► results
-Real training sequences ─────────────────────────┘
+Prompt ──► LLM API ──► raw answers ──► processing ──► labeled generated sequences ──┐
+                                                                                   ├──► DNA foundation model ──► results
+Real training sequences (data/NT, data/GB) ────────────────────────────────────────┘
 ```
 
 ## Repository structure
 
 ```text
 LLMAD/
-├── configs/            # task and model configuration files
-├── prompts/            # prompt files (see the paper for the prompt text)
-├── generation/         # Step 1: generate labeled sequences with an LLM
-├── data/
-│   ├── real/           # real benchmark data (download, see below)
-│   ├── generated/      # LLM-generated labeled sequences
-│   └── processed/      # combined training sets
-├── pretrained/         # pretrained weights of DNA foundation models (download, see below)
-├── training/           # Step 2: build the training set and fine-tune
-├── evaluation/         # Step 2: evaluate and summarize results
-├── baselines/          # comparison methods
-├── scripts/            # helper scripts
-├── results/            # outputs
+├── data/                   # real benchmark data, unchanged (see data/README.md)
+│   ├── NT/                 # Nucleotide Transformer downstream tasks (revised)
+│   └── GB/                 # Genomic Benchmarks
+├── prompts/                # prompt files (the prompt text is in the paper)
+├── generation/             # Step 1
+│   ├── generate.py         # send the prompt to an LLM API and save the raw answers
+│   └── process.py          # turn the raw answers into a labeled table
+├── generated/              # output of Step 1
+├── processed/              # combined training sets (Step 2.1)
+├── pretrained/             # pretrained weights of DNA foundation models (download, see below)
+├── configs/                # model and task configuration files
+├── training/               # Step 2: build the training set and fine-tune
+├── evaluation/             # Step 2: evaluate and summarize results
+├── baselines/              # comparison methods
+├── scripts/                # helper scripts
+├── results/                # outputs of Step 2
+├── requirements.txt
 └── README.md
 ```
 
@@ -39,55 +43,93 @@ LLMAD/
 ```bash
 git clone https://github.com/mapengsen/LLMAD.git
 cd LLMAD
-conda create -n llmad python=3.10 -y
+conda create -n llmad python=3.12 -y
 conda activate llmad
 pip install -r requirements.txt
 ```
 
+Packages that only one model needs follow the installation guide of that model's repository (see Step 2).
+
 ## Data and pretrained weights
 
-The benchmark datasets and the pretrained weights of the DNA foundation models are not redistributed in this repository. Please download them by following the [GENERator paper](https://arxiv.org/abs/2502.07272) and its [repository](https://github.com/GenerTeam/GENERator), then place them as follows:
+**Real data.** `data/` holds the raw benchmark files as released by their authors:
 
-- benchmark data: `data/real/<task_name>/`
-- pretrained weights: `pretrained/<model_name>/`
+- `data/NT/`: the [Nucleotide Transformer downstream tasks (revised)](https://huggingface.co/datasets/InstaDeepAI/nucleotide_transformer_downstream_tasks_revised), 18 tasks with `train`/`test` splits in Parquet and FASTA format;
+- `data/GB/`: the [Genomic Benchmarks](https://github.com/ML-Bioinfo-CEITEC/genomic_benchmarks) archives from [Zenodo](https://doi.org/10.5281/zenodo.16605299).
+
+One GB archive is stored in two parts because of GitHub's file size limit. Join it and check the archives before use:
+
+```bash
+cd data/GB
+cat human_ensembl_regulatory_v0.zip.part* > human_ensembl_regulatory_v0.zip
+md5sum -c MD5SUMS
+cd ../..
+```
+
+Sources, licenses and references are listed in [data/README.md](data/README.md).
+
+**Pretrained weights.** The weights of the DNA foundation models are not redistributed here. Please download them by following the [GENERator paper](https://arxiv.org/abs/2502.07272) and its [repository](https://github.com/GenerTeam/GENERator), and place each model in `pretrained/<model_name>/`.
 
 ## Step 1: Generate labeled sequences with an LLM
 
-The prompts are not listed here. Please see the paper (Supplementary Information) for the prompt of each task, and save it as `prompts/<task_name>.txt`.
+**1.1 Prompt.** The prompt of each task is given in the paper (Supplementary Information). Save it as a plain-text file, for example `prompts/<task_name>.txt`.
+
+**1.2 Call the LLM API.** `generate.py` sends the prompt to the LLM and saves every answer unchanged in `generated/<task_name>/raw/` (one file per request, plus `responses.jsonl` with the model name, token usage and finish reason). Each request is an independent conversation that contains only the prompt.
 
 ```bash
-# 1.1 Send the prompt to the LLM and collect its answers
+export OPENAI_API_KEY=<your_api_key>
 python generation/generate.py \
-    --task <task_name> \
     --prompt prompts/<task_name>.txt \
-    --llm <llm_name> \
-    --num_sequences <N> \
-    --output data/generated/<task_name>/raw/
-
-# 1.2 Parse the answers into labeled sequences and check them
-python generation/parse_and_check.py \
-    --task <task_name> \
-    --input data/generated/<task_name>/raw/ \
-    --output data/generated/<task_name>/generated.csv
+    --model <llm_name> \
+    --num_requests <K> \
+    --output_dir generated/<task_name>/raw
 ```
 
-The output is a table with one generated sequence and its label per row.
+- Any API with an OpenAI-compatible chat-completions endpoint can be used: add `--base_url <api_url>` and, if the key is stored in another variable, `--api_key_env <VARIABLE_NAME>`.
+- Running the same command again only sends the requests that are still missing, so an interrupted run can be resumed.
+- If an answer is cut off (`finish_reason=length`), raise `--max_tokens`.
+
+**1.3 Process the answers.** `process.py` reads the raw answers, finds every sequence and its class, and writes the final table `generated/<task_name>/<task_name>_generated.csv` with the columns `sequence,label` (1 = positive class, 0 = negative class), the same layout as the real training data.
+
+```bash
+python generation/process.py \
+    --input generated/<task_name>/raw \
+    --length <sequence_length> \
+    --output generated/<task_name>/<task_name>_generated.csv
+```
+
+- It reads class headings, FASTA records, numbered lists, CSV/TSV and Markdown tables, and JSON.
+- It keeps only sequences that have a class, contain only A/C/G/T and have the requested length, and it removes duplicates and sequences that appear with both labels. The number of sequences removed by each check is saved in `<task_name>_generated_report.json`.
+- Classes are read from names such as `Enhancer-like` / `Non-enhancer-like` or `Class 1` / `Class 2`. If the name of the positive class itself starts with "Non-", pass both names, for example `--positive_name "Non-TATA promoter-like" --negative_name "Non-promoter-like"`.
 
 ## Step 2: Train the model and get the results
+
+The DNA foundation models used in the paper:
+
+| Model | Code |
+| --- | --- |
+| DNABERT-2 | <https://github.com/MAGICS-LAB/DNABERT_2> |
+| GROVER | no GitHub repository; code on Zenodo: <https://zenodo.org/records/13374192>, model page: <https://huggingface.co/PoetschLab/GROVER> |
+| Nucleotide Transformer v2 (NT-v2) | <https://github.com/instadeepai/nucleotide-transformer> |
+| HyenaDNA | <https://github.com/HazyResearch/hyena-dna> |
+| Enformer | <https://github.com/google-deepmind/deepmind-research/tree/master/enformer> (PyTorch version: <https://github.com/lucidrains/enformer-pytorch>) |
+| AlphaGenome | <https://github.com/google-deepmind/alphagenome>, <https://github.com/google-deepmind/alphagenome_research> |
+
+The code of this step will be released after the paper is accepted. The workflow is:
 
 ```bash
 # 2.1 Add the generated sequences to the real training data
 python training/build_dataset.py \
     --task <task_name> \
-    --real data/real/<task_name>/ \
-    --generated data/generated/<task_name>/generated.csv \
-    --output data/processed/<task_name>/
+    --real data/NT/<task_name>/ \
+    --generated generated/<task_name>/<task_name>_generated.csv \
+    --output processed/<task_name>/
 
 # 2.2 Fine-tune a DNA foundation model on the combined data
 python training/finetune.py \
     --model <model_name> \
     --pretrained pretrained/<model_name>/ \
-    --data data/processed/<task_name>/ \
+    --data processed/<task_name>/ \
     --config configs/<model_name>.yaml \
     --output results/<model_name>/<task_name>/
 
@@ -97,7 +139,7 @@ python evaluation/evaluate.py \
     --output results/summary.csv
 ```
 
-Generated sequences are added to the training data only. Validation and test data contain real sequences only. To train the real-only baseline, run step 2.1 without `--generated` and then steps 2.2 and 2.3 as above. Training settings follow the GENERator paper; the configuration files will be released with the code.
+Generated sequences are added to the training data only. Validation and test data contain real sequences only. To train the real-only baseline, run step 2.1 without `--generated` and then steps 2.2 and 2.3 as above. Training settings follow the GENERator paper.
 
 ## Citation
 
