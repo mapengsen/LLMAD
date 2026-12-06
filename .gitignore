@@ -1,0 +1,11 @@
+# data, weights and outputs are not tracked (keep the folder placeholders)
+data/real/*
+data/generated/*
+data/processed/*
+pretrained/*
+results/*
+!**/.gitkeep
+
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
