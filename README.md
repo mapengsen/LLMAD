@@ -2,8 +2,6 @@
 
 This is the official repository of the paper **"Can LLM-generated data improve DNA sequence modeling?"**
 
-> **Status:** the paper is under review. This repository provides the benchmark data, the code of the sequence-generation step (Step 1) and an outline of the training step (Step 2). The code of Step 2, the generated sequences and the trained checkpoints will be released after the paper is accepted.
-
 ## Overview
 
 LLMAD asks a general-purpose large language model (LLM) to write labeled DNA sequences from a text prompt. The generated sequences are added to the real training data, and a DNA foundation model is fine-tuned on the combined data and evaluated on real test data.
@@ -148,3 +146,5 @@ The citation will be added after the paper is published.
 ## Contact
 
 For questions, please open an issue in this repository.
+
+> **Status:** the paper is under review. This repository provides the benchmark data, the code of the sequence-generation step (Step 1) and an outline of the training step (Step 2). The code of Step 2, the generated sequences and the trained checkpoints will be released after the paper is accepted.
