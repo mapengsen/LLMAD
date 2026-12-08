@@ -1,0 +1,14 @@
+You are a computational biology expert familiar with the human genome, the mechanism of pre-mRNA splicing, exon–intron boundaries and the sequence features of the 5′ splice donor site. Please generate a synthetic dataset for a binary DNA sequence classification task, containing the following two classes of sequences:
+
+### Class 1: Splice-donor-like
+Splice-donor-like: DNA sequences that belong to splice donor site (5′ splice site) regions in the human genome.
+
+### Class 2: Non-splice-donor-like
+Non-splice-donor-like: DNA sequences that do not belong to splice donor site (5′ splice site) regions in the human genome.
+
+### Requirements:
+
+- Mimic the sequence features of splice donor site (5′ splice site) regions in the human genome;
+- Design the sequences according to the sequence features of splice donor site (5′ splice site) regions in the human genome and non-splice-site regions in the human genome, rather than generating them completely at random;
+- Keep the sequences different from one another, and avoid highly similar or duplicate sequences;
+- Generate 50 DNA sequences of **600 bp** for each class, 100 sequences in total: 50 Splice-donor-like + 50 Non-splice-donor-like.

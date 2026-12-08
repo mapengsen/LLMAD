@@ -1,0 +1,14 @@
+You are a computational biology expert familiar with regulatory elements of the human genome, transcription factor binding sites and the sequence features of enhancers. Please generate a synthetic dataset for a binary DNA sequence classification task, containing the following two classes of sequences:
+
+### Class 1: Enhancer-like
+Enhancer-like: DNA sequences that belong to enhancer regions in the human genome.
+
+### Class 2: Non-enhancer-like
+Non-enhancer-like: DNA sequences that do not belong to enhancer regions in the human genome.
+
+### Requirements:
+
+- Mimic the sequence features of enhancer regions in the human genome;
+- Design the sequences according to the sequence features of enhancer regions in the human genome and non-enhancer regions in the human genome, rather than generating them completely at random;
+- Keep the sequences different from one another, and avoid highly similar or duplicate sequences;
+- Generate 50 DNA sequences of **400 bp** for each class, 100 sequences in total: 50 Enhancer-like + 50 Non-enhancer-like.

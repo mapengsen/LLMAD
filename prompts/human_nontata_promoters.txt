@@ -1,0 +1,14 @@
+You are a computational biology expert familiar with promoters of the human genome, transcription start sites and the sequence features of non-TATA promoters. Please generate a synthetic dataset for a binary DNA sequence classification task, containing the following two classes of sequences:
+
+### Class 1: Non-TATA promoter-like
+Non-TATA promoter-like: DNA sequences that belong to non-TATA promoter regions in the human genome.
+
+### Class 2: Non-promoter-like
+Non-promoter-like: DNA sequences that do not belong to non-TATA promoter regions in the human genome.
+
+### Requirements:
+
+- Mimic the sequence features of non-TATA promoter regions in the human genome;
+- Design the sequences according to the sequence features of non-TATA promoter regions in the human genome and non-promoter regions in the human genome, rather than generating them completely at random;
+- Keep the sequences different from one another, and avoid highly similar or duplicate sequences;
+- Generate 50 DNA sequences of **251 bp** for each class, 100 sequences in total: 50 Non-TATA promoter-like + 50 Non-promoter-like.

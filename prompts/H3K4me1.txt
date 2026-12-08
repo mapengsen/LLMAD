@@ -1,0 +1,14 @@
+You are a computational biology expert familiar with regulatory elements of the human genome, histone modifications and the sequence features of H3K4me1-modified regions. Please generate a synthetic dataset for a binary DNA sequence classification task, containing the following two classes of sequences:
+
+### Class 1: H3K4me1-like
+H3K4me1-like: DNA sequences that belong to regions enriched for the H3K4me1 histone modification in the genome of human K562 cells.
+
+### Class 2: Non-H3K4me1-like
+Non-H3K4me1-like: DNA sequences that do not belong to regions enriched for the H3K4me1 histone modification in the genome of human K562 cells.
+
+### Requirements:
+
+- Mimic the sequence features of regions enriched for the H3K4me1 histone modification in the genome of human K562 cells;
+- Design the sequences according to the sequence features of regions enriched for the H3K4me1 histone modification in the genome of human K562 cells and regions not enriched for the H3K4me1 histone modification in the genome of human K562 cells, rather than generating them completely at random;
+- Keep the sequences different from one another, and avoid highly similar or duplicate sequences;
+- Generate 50 DNA sequences of **1000 bp** for each class, 100 sequences in total: 50 H3K4me1-like + 50 Non-H3K4me1-like.

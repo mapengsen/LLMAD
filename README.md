@@ -19,7 +19,7 @@ LLMAD/
 ├── data/                   # real benchmark data, unchanged (see data/README.md)
 │   ├── NT/                 # Nucleotide Transformer downstream tasks (revised)
 │   └── GB/                 # Genomic Benchmarks
-├── prompts/                # prompt files (the prompt text is in the paper)
+├── prompts/                # generation prompts of the 8 tasks (see prompts/README.md)
 ├── generation/             # Step 1
 │   ├── generate.py         # send the prompt to an LLM API and save the raw answers
 │   └── process.py          # turn the raw answers into a labeled table
@@ -70,7 +70,7 @@ Sources, licenses and references are listed in [data/README.md](data/README.md).
 
 ## Step 1: Generate labeled sequences with an LLM
 
-**1.1 Prompt.** The prompt of each task is given in the paper (Supplementary Information). Save it as a plain-text file, for example `prompts/<task_name>.txt`.
+**1.1 Prompt.** The prompts used in the paper are in [prompts/](prompts/), one plain-text file per task (`prompts/<task_name>.txt`), for the five NT tasks and the three Genomic Benchmarks datasets. See [prompts/README.md](prompts/README.md) for the list and for how to change the number of sequences.
 
 **1.2 Call the LLM API.** `generate.py` sends the prompt to the LLM and saves every answer unchanged in `generated/<task_name>/raw/` (one file per request, plus `responses.jsonl` with the model name, token usage and finish reason). Each request is an independent conversation that contains only the prompt.
 
@@ -147,4 +147,4 @@ The citation will be added after the paper is published.
 
 For questions, please open an issue in this repository.
 
-> **Status:** the paper is under review. This repository provides the benchmark data, the code of the sequence-generation step (Step 1) and an outline of the training step (Step 2). The code of Step 2, the generated sequences and the trained checkpoints will be released after the paper is accepted.
+> **Status:** the paper is under review. This repository provides the benchmark data, the generation prompts, the code of the sequence-generation step (Step 1) and an outline of the training step (Step 2). The code of Step 2, the generated sequences and the trained checkpoints will be released after the paper is accepted.

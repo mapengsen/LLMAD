@@ -1,0 +1,14 @@
+You are a computational biology expert familiar with epigenetic regulation of the human genome, histone variants, chromatin structure and the sequence features of H2AFZ (H2A.Z)-enriched regions. Please generate a synthetic dataset for a binary DNA sequence classification task, containing the following two classes of sequences:
+
+### Class 1: H2AFZ-like
+H2AFZ-like: DNA sequences that belong to H2AFZ (H2A.Z)-enriched regions in the genome of human K562 cells.
+
+### Class 2: Non-H2AFZ-like
+Non-H2AFZ-like: DNA sequences that do not belong to H2AFZ (H2A.Z)-enriched regions in the genome of human K562 cells.
+
+### Requirements:
+
+- Mimic the sequence features of H2AFZ (H2A.Z)-enriched regions in the genome of human K562 cells;
+- Design the sequences according to the sequence features of H2AFZ (H2A.Z)-enriched regions in the genome of human K562 cells and non-H2AFZ (H2A.Z)-enriched regions in the genome of human K562 cells, rather than generating them completely at random;
+- Keep the sequences different from one another, and avoid highly similar or duplicate sequences;
+- Generate 50 DNA sequences of **1000 bp** for each class, 100 sequences in total: 50 H2AFZ-like + 50 Non-H2AFZ-like.
