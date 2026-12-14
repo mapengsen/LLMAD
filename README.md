@@ -1,6 +1,6 @@
 # LLMAD: Large Language Model Augmentation for DNA
 
-This is the official repository of the paper **"Can LLM-generated data improve DNA sequence modeling?"**
+This is the official repository of the paper **"Training-free synthetic data from general-purpose large language models improves regulatory DNA prediction"**
 
 ## Overview
 
