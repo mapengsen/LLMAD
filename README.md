@@ -27,9 +27,12 @@ LLMAD/
 ├── processed/              # combined training sets (Step 2.1)
 ├── pretrained/             # pretrained weights of DNA foundation models (download, see below)
 ├── configs/                # model and task configuration files
-├── training/               # Step 2: build the training set and fine-tune
-├── evaluation/             # Step 2: evaluate and summarize results
-├── baselines/              # comparison methods
+├── training/               # Step 2: index of the fine-tuning code (see training/README.md)
+├── evaluation/             # Step 2: how results are collected (see evaluation/README.md)
+├── baselines/              # index of the comparison methods (see baselines/README.md)
+├── compared_models/        # Step 2 code as run: runners, trainers, DDIM/WGAN/VQ-VAE/EvoAug/RC/mutation
+├── experiments/            # VQ-VAE experiment script
+├── write_paper/fig3/       # weighted joint training and data-use strategies
 ├── scripts/                # helper scripts
 ├── results/                # outputs of Step 2
 ├── requirements.txt
@@ -113,31 +116,20 @@ The DNA foundation models used in the paper:
 | Enformer | <https://github.com/google-deepmind/deepmind-research/tree/master/enformer> (PyTorch version: <https://github.com/lucidrains/enformer-pytorch>) |
 | AlphaGenome | <https://github.com/google-deepmind/alphagenome>, <https://github.com/google-deepmind/alphagenome_research> |
 
-The code of this step will be released after the paper is accepted. The workflow is:
+The code of this step is the research code that produced the results of the paper. It is released as it was run and is not a packaged tool: there is no single command that reproduces the paper, and it was not tested outside our servers. Start with the index files:
+
+- [training/README.md](training/README.md): fine-tuning on real data and on real plus generated data, the experiment grids, and the notes on layout, data, models and cluster.
+- [baselines/README.md](baselines/README.md): the comparison methods (DDIM, WGAN-GP, VQ-VAE, EvoAug, reverse complement and random mutation).
+- [evaluation/README.md](evaluation/README.md): how the result files are collected.
+
+Two things are not included: the step that converts the files in `data/NT` into the CSV files that the training scripts read, and the code and weights of the DNA foundation models listed above, which have to be fetched from their own repositories. To see the options of the main fine-tuning script:
 
 ```bash
-# 2.1 Add the generated sequences to the real training data
-python training/build_dataset.py \
-    --task <task_name> \
-    --real data/NT/<task_name>/ \
-    --generated generated/<task_name>/<task_name>_generated.csv \
-    --output processed/<task_name>/
-
-# 2.2 Fine-tune a DNA foundation model on the combined data
-python training/finetune.py \
-    --model <model_name> \
-    --pretrained pretrained/<model_name>/ \
-    --data processed/<task_name>/ \
-    --config configs/<model_name>.yaml \
-    --output results/<model_name>/<task_name>/
-
-# 2.3 Evaluate on the real test data and summarize the results
-python evaluation/evaluate.py \
-    --results results/<model_name>/<task_name>/ \
-    --output results/summary.csv
+cd compared_models/scripts
+python run_downstream.py --help
 ```
 
-Generated sequences are added to the training data only. Validation and test data contain real sequences only. To train the real-only baseline, run step 2.1 without `--generated` and then steps 2.2 and 2.3 as above. Training settings follow the GENERator paper.
+Generated sequences are added to the training data only. Validation and test data contain real sequences only. The real-only baseline uses the same scripts without generated sequences. Training settings follow the GENERator paper.
 
 ## Citation
 
@@ -147,4 +139,4 @@ The citation will be added after the paper is published.
 
 For questions, please open an issue in this repository.
 
-> **Status:** the paper is under review. This repository provides the benchmark data, the generation prompts, the code of the sequence-generation step (Step 1) and an outline of the training step (Step 2). The code of Step 2, the generated sequences and the trained checkpoints will be released after the paper is accepted.
+> **Status:** the paper is under review. This repository provides the benchmark data, the generation prompts, the code of the sequence-generation step (Step 1) and the training and comparison-method code of Step 2 as run. The generated sequences and the trained checkpoints will be released after the paper is accepted.
